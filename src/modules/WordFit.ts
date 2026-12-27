@@ -2,6 +2,7 @@ import type { WordList } from "./SharedTypes";
 
 const maxWordLength = 15; // TODO set this from the word list so we can find longer words
 const wildcard = '.';
+const wordOrder = new Intl.Collator('en', { sensitivity: 'accent' });
 
 export enum PatternPosition {
     Exact,
@@ -38,7 +39,7 @@ export function findMatchingWords(
             }
         });
     }
-    return matches.sort();
+    return matches.sort(wordOrder.compare);
 }
 
 // Take the base pattern provided and create versions based on the options provided.
