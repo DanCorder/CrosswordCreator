@@ -50,8 +50,7 @@ export default function App() {
     <div className="app-main">
       <div className="content-block dont-print">
         <h1>Under Construction</h1>
-        This site is still under active development so saved files may become incompatible
-        without warning. Use at your own risk.
+        This site is still under sporadic development so saved files may become incompatible without warning - although that seems unlikely now. Use at your own risk.
       </div>
 
       <div className="content-block app-header dont-print">
