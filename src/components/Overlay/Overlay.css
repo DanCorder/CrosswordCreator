@@ -20,6 +20,10 @@
   overflow-y: scroll;
 }
 
+.overlay-content-block .content-section:not(:last-child) {
+  margin-bottom: 1em;
+}
+
 .overlay-close {
   text-align: right;
   color: var(--darker-colour);
