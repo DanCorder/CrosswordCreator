@@ -34,11 +34,16 @@ export default function App() {
     }
   }
 
-  function upload(event: React.ChangeEvent<HTMLInputElement>) {
+  async function upload(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
-    filenameRef.current = file.name;
-    loadFromFile(file).then(loaded => dispatch({ type: 'LOAD_STATE', state: loaded }));
+    try {
+      const loaded = await loadFromFile(file);
+      filenameRef.current = file.name;
+      dispatch({ type: 'LOAD_STATE', state: loaded });
+    } catch (error) {
+      alert("Couldn't understand save file: " + error);
+    }
   }
 
   return (
@@ -66,7 +71,16 @@ export default function App() {
               <button onClick={save}>Save</button>
             </div>
             <div className="content-section">
-              Load <input type="file" id="file-selector" onChange={upload} />
+              Load{' '}
+              <input
+                type="file"
+                id="file-selector"
+                // Clear the previous choice so that picking the same file again fires onChange
+                onClick={e => {
+                  e.currentTarget.value = '';
+                }}
+                onChange={upload}
+              />
             </div>
           </div>
         </div>
