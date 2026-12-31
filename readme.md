@@ -50,12 +50,13 @@ Planned tools:
 
 The word list used by this site is generated from http://app.aspell.net/create using SCOWL
 
-To download a new word list to `src/data`:
+To update the word list:
 * Install [node.js](https://nodejs.org/en/)
-* Switch to the `src/buildScripts` directory
-* `node getWordList.js`
+* Open a command prompt in the project's root directory
+* `node src/buildScripts/getWordList.js` to download a new list, replacing `src/data/wordList.txt`
+* `node src/buildScripts/processWordList.js` to convert it to `docs/assets/js/processedWordList.json`, which is the file the site uses
 
-If you want a different word list you can edit `getWordList.js` or manually download a new list from http://app.aspell.net/create and save it over `src/data/wordList.txt`.
+If you want a different word list you can edit `getWordList.js` or manually download a new list from http://app.aspell.net/create and save it over `src/data/wordList.txt`. Either way, run `processWordList.js` afterwards or the site will keep using the old list.
 
 ## Development
 

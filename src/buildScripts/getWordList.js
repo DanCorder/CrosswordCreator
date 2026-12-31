@@ -1,10 +1,11 @@
 // Script to download a word list from aspell.net
 const fs = require('fs');
 const http = require('http');
+const path = require('path');
 
 function saveResponse(response)
 {
-    let file = fs.createWriteStream('../data/wordList.txt');
+    let file = fs.createWriteStream(path.join(__dirname, '../data/wordList.txt'));
 
     if (response.statusCode !== 200) {
         console.error(`HTTP error: ${response.statusCode}`);
