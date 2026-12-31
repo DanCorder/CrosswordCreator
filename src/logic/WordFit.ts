@@ -2,6 +2,7 @@ import type { WordList } from '../types/crossword';
 
 const maxWordLength = 15;
 const wildcard = '.';
+const wordOrder = new Intl.Collator('en', { sensitivity: 'accent' });
 
 export enum PatternPosition {
   Exact,
@@ -44,7 +45,8 @@ export function findMatchingWords(
       }
     });
   }
-  return matches.sort();
+  // A word can match at several positions (e.g. "an" in "banana"), so remove repeats
+  return [...new Set(matches)].sort(wordOrder.compare);
 }
 
 function getExactPatterns(

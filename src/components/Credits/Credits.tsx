@@ -7,15 +7,15 @@ export default function Credits() {
       <div className="content-section">
         <h3>This Website</h3>
         <p>
-          This website was created by Dan Corder.{' '}
+          This website was initially created by Dan Corder. The source code, and other contributors can be found on {' '}
           <a
             href="https://github.com/DanCorder/CrosswordCreator/"
             target="_blank"
             rel="noreferrer"
           >
-            The source
+            GitHub
           </a>{' '}
-          is available under the{' '}
+          . The source is available under the{' '}
           <a
             href="https://github.com/DanCorder/CrosswordCreator/blob/main/LICENSE.txt"
             target="_blank"
@@ -23,7 +23,7 @@ export default function Credits() {
           >
             GPL3 licence
           </a>{' '}
-          on Github so you can run your own version or make customisations.
+          so you can run your own version or make customisations.
         </p>
       </div>
       <div className="content-section">

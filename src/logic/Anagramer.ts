@@ -11,15 +11,13 @@ class AnagramListEntry {
 
 export type AnagramResult = string[][];
 
-export function createAnagramList(wordList: WordList | null): AnagramList {
-  const maxWordLength = 15;
+/** The word list has no words longer than this */
+export const MAX_WORD_LENGTH = 15;
+
+export function createAnagramList(wordList: WordList): AnagramList {
   const ret = new AnagramList();
 
-  if (wordList === null) {
-    return ret;
-  }
-
-  for (let i = 1; i <= maxWordLength; i++) {
+  for (let i = 1; i <= MAX_WORD_LENGTH; i++) {
     const words = wordList[i];
     const processed: { [index: string]: string[] } = {};
     Object.keys(words).forEach(word => {

@@ -34,11 +34,16 @@ export default function App() {
     }
   }
 
-  function upload(event: React.ChangeEvent<HTMLInputElement>) {
+  async function upload(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
-    filenameRef.current = file.name;
-    loadFromFile(file).then(loaded => dispatch({ type: 'LOAD_STATE', state: loaded }));
+    try {
+      const loaded = await loadFromFile(file);
+      filenameRef.current = file.name;
+      dispatch({ type: 'LOAD_STATE', state: loaded });
+    } catch (error) {
+      alert("Couldn't understand save file: " + error);
+    }
   }
 
   return (
@@ -46,8 +51,7 @@ export default function App() {
       <div className="content-block dont-print">
         <h1>Under Construction</h1>
         This site is still under active development so saved files may become incompatible
-        without warning. Use at your own risk.{' '}
-        <a href="index.html">Switch to Svelte version</a>
+        without warning. Use at your own risk.
       </div>
 
       <div className="content-block app-header dont-print">
@@ -66,7 +70,16 @@ export default function App() {
               <button onClick={save}>Save</button>
             </div>
             <div className="content-section">
-              Load <input type="file" id="file-selector" onChange={upload} />
+              Load{' '}
+              <input
+                type="file"
+                id="file-selector"
+                // Clear the previous choice so that picking the same file again fires onChange
+                onClick={e => {
+                  e.currentTarget.value = '';
+                }}
+                onChange={upload}
+              />
             </div>
           </div>
         </div>

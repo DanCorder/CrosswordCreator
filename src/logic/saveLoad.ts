@@ -125,12 +125,6 @@ export function parseSaveFile(data: unknown): CrosswordState {
   };
 }
 
-export function loadFromFile(file: File): Promise<CrosswordState> {
-  return file
-    .text()
-    .then(content => parseSaveFile(JSON.parse(content)))
-    .catch(reason => {
-      alert("Couldn't understand save file: " + reason);
-      throw reason;
-    });
+export async function loadFromFile(file: File): Promise<CrosswordState> {
+  return parseSaveFile(JSON.parse(await file.text()));
 }

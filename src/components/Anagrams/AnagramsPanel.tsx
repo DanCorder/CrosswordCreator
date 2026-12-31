@@ -1,50 +1,54 @@
-import { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { useWordList } from '../../state/wordListContext';
 import {
   createAnagramList,
   findAllSingleWordAnagrams,
   findAnagrams,
-  type AnagramList,
+  MAX_WORD_LENGTH,
   type AnagramResult,
 } from '../../logic/Anagramer';
 import './AnagramsPanel.css';
 
 const DICTIONARY_PREFIX = 'https://www.dictionary.com/browse/';
+const WORD_LIST_UNAVAILABLE =
+  'The word list is not available yet. Please try again in a moment, or reload the page if this keeps happening.';
 
 export default function AnagramsPanel() {
   const wordList = useWordList();
-  const [anagramList, setAnagramList] = useState<AnagramList | null>(null);
+  const anagramList = useMemo(() => wordList && createAnagramList(wordList), [wordList]);
   const [results, setResults] = useState<AnagramResult[]>([]);
   const [letters, setLetters] = useState('');
   const [minimumWordLength, setMinimumWordLength] = useState(3);
   const [excludedWordsString, setExcludedWordsString] = useState('');
   const [includedWordsString, setIncludedWordsString] = useState('');
 
-  useEffect(() => {
-    setAnagramList(createAnagramList(wordList));
-  }, [wordList]);
-
+  const lettersToSearch = letters.replace(/\s/g, '');
+  const hasTooManyLetters = lettersToSearch.length > MAX_WORD_LENGTH;
   const excludedWords = excludedWordsString.split('\n').filter(w => w !== '');
   const includedWords = includedWordsString.split('\n').filter(w => w !== '');
 
   function findSingleWords() {
     if (!anagramList) {
-      alert('Word list not downloaded yet, please try again');
+      alert(WORD_LIST_UNAVAILABLE);
       return;
     }
-    setResults(findAllSingleWordAnagrams(letters, anagramList, minimumWordLength, excludedWords));
+    setResults(
+      findAllSingleWordAnagrams(lettersToSearch, anagramList, minimumWordLength, excludedWords)
+    );
   }
 
   function findAll() {
     if (!anagramList) {
-      alert('Word list not downloaded yet, please try again');
+      alert(WORD_LIST_UNAVAILABLE);
       return;
     }
-    setResults(findAnagrams(letters, anagramList, minimumWordLength, excludedWords, includedWords));
+    setResults(
+      findAnagrams(lettersToSearch, anagramList, minimumWordLength, excludedWords, includedWords)
+    );
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'Enter') findAll();
+    if (event.key === 'Enter' && !hasTooManyLetters) findAll();
   }
 
   return (
@@ -64,11 +68,11 @@ export default function AnagramsPanel() {
           </select>
         </p>
         <p>
-          <button onClick={findSingleWords}>Find single words</button>{' '}
+          <button onClick={findSingleWords} disabled={hasTooManyLetters}>Find single words</button>{' '}
           Find all single word anagrams within the input, not necessarily using all letters
         </p>
         <p>
-          <button onClick={findAll}>Find full anagrams</button>{' '}
+          <button onClick={findAll} disabled={hasTooManyLetters}>Find full anagrams</button>{' '}
           Find full multi-word anagrams (up to 1000 results)
         </p>
         <p>
@@ -87,7 +91,12 @@ export default function AnagramsPanel() {
         </p>
       </div>
       <div className="content-section">
-        {results.length === 0 ? (
+        {hasTooManyLetters ? (
+          <div className="too-many-letters" role="alert">
+            Too many letters: you have entered {lettersToSearch.length}, but the maximum is{' '}
+            {MAX_WORD_LENGTH} (not including spaces).
+          </div>
+        ) : results.length === 0 ? (
           <div className="no-results">No results</div>
         ) : (
           results.map((result, i) => (
