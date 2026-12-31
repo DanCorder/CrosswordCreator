@@ -4,6 +4,7 @@ import {
   createAnagramList,
   findAllSingleWordAnagrams,
   findAnagrams,
+  MAX_WORD_LENGTH,
   type AnagramResult,
 } from '../../logic/Anagramer';
 import './AnagramsPanel.css';
@@ -21,6 +22,8 @@ export default function AnagramsPanel() {
   const [excludedWordsString, setExcludedWordsString] = useState('');
   const [includedWordsString, setIncludedWordsString] = useState('');
 
+  const lettersToSearch = letters.replace(/\s/g, '');
+  const hasTooManyLetters = lettersToSearch.length > MAX_WORD_LENGTH;
   const excludedWords = excludedWordsString.split('\n').filter(w => w !== '');
   const includedWords = includedWordsString.split('\n').filter(w => w !== '');
 
@@ -29,7 +32,9 @@ export default function AnagramsPanel() {
       alert(WORD_LIST_UNAVAILABLE);
       return;
     }
-    setResults(findAllSingleWordAnagrams(letters, anagramList, minimumWordLength, excludedWords));
+    setResults(
+      findAllSingleWordAnagrams(lettersToSearch, anagramList, minimumWordLength, excludedWords)
+    );
   }
 
   function findAll() {
@@ -37,11 +42,13 @@ export default function AnagramsPanel() {
       alert(WORD_LIST_UNAVAILABLE);
       return;
     }
-    setResults(findAnagrams(letters, anagramList, minimumWordLength, excludedWords, includedWords));
+    setResults(
+      findAnagrams(lettersToSearch, anagramList, minimumWordLength, excludedWords, includedWords)
+    );
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'Enter') findAll();
+    if (event.key === 'Enter' && !hasTooManyLetters) findAll();
   }
 
   return (
@@ -61,11 +68,11 @@ export default function AnagramsPanel() {
           </select>
         </p>
         <p>
-          <button onClick={findSingleWords}>Find single words</button>{' '}
+          <button onClick={findSingleWords} disabled={hasTooManyLetters}>Find single words</button>{' '}
           Find all single word anagrams within the input, not necessarily using all letters
         </p>
         <p>
-          <button onClick={findAll}>Find full anagrams</button>{' '}
+          <button onClick={findAll} disabled={hasTooManyLetters}>Find full anagrams</button>{' '}
           Find full multi-word anagrams (up to 1000 results)
         </p>
         <p>
@@ -84,7 +91,12 @@ export default function AnagramsPanel() {
         </p>
       </div>
       <div className="content-section">
-        {results.length === 0 ? (
+        {hasTooManyLetters ? (
+          <div className="too-many-letters" role="alert">
+            Too many letters: you have entered {lettersToSearch.length}, but the maximum is{' '}
+            {MAX_WORD_LENGTH} (not including spaces).
+          </div>
+        ) : results.length === 0 ? (
           <div className="no-results">No results</div>
         ) : (
           results.map((result, i) => (
