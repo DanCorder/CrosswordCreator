@@ -26,6 +26,8 @@ export interface ClueEntry {
 }
 
 export interface UnassignedClue {
+  /** Identifies the clue while the app is running. Not saved to file. */
+  id: number;
   clue: string;
   answer: string;
   possiblePositions: { number: number; direction: Direction }[];

@@ -108,7 +108,8 @@ export function parseSaveFile(data: unknown): CrosswordState {
       },
     }));
 
-  const savedUnassigned: UnassignedClue[] = cluesData.u.map(c => ({
+  const savedUnassigned: UnassignedClue[] = cluesData.u.map((c, index) => ({
+    id: index + 1,
     clue: c.c,
     answer: c.a,
     possiblePositions: [],
