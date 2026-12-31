@@ -1,35 +1,32 @@
-import { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { useWordList } from '../../state/wordListContext';
 import {
   createAnagramList,
   findAllSingleWordAnagrams,
   findAnagrams,
-  type AnagramList,
   type AnagramResult,
 } from '../../logic/Anagramer';
 import './AnagramsPanel.css';
 
 const DICTIONARY_PREFIX = 'https://www.dictionary.com/browse/';
+const WORD_LIST_UNAVAILABLE =
+  'The word list is not available yet. Please try again in a moment, or reload the page if this keeps happening.';
 
 export default function AnagramsPanel() {
   const wordList = useWordList();
-  const [anagramList, setAnagramList] = useState<AnagramList | null>(null);
+  const anagramList = useMemo(() => wordList && createAnagramList(wordList), [wordList]);
   const [results, setResults] = useState<AnagramResult[]>([]);
   const [letters, setLetters] = useState('');
   const [minimumWordLength, setMinimumWordLength] = useState(3);
   const [excludedWordsString, setExcludedWordsString] = useState('');
   const [includedWordsString, setIncludedWordsString] = useState('');
 
-  useEffect(() => {
-    setAnagramList(createAnagramList(wordList));
-  }, [wordList]);
-
   const excludedWords = excludedWordsString.split('\n').filter(w => w !== '');
   const includedWords = includedWordsString.split('\n').filter(w => w !== '');
 
   function findSingleWords() {
     if (!anagramList) {
-      alert('Word list not downloaded yet, please try again');
+      alert(WORD_LIST_UNAVAILABLE);
       return;
     }
     setResults(findAllSingleWordAnagrams(letters, anagramList, minimumWordLength, excludedWords));
@@ -37,7 +34,7 @@ export default function AnagramsPanel() {
 
   function findAll() {
     if (!anagramList) {
-      alert('Word list not downloaded yet, please try again');
+      alert(WORD_LIST_UNAVAILABLE);
       return;
     }
     setResults(findAnagrams(letters, anagramList, minimumWordLength, excludedWords, includedWords));
