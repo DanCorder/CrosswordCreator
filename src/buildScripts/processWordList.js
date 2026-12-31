@@ -1,5 +1,6 @@
 // Script to take the raw word list and turn into a format useful for the website
 const fs = require('fs');
+const path = require('path');
 const readline = require('readline');
 const maxWordLength = 15;
 
@@ -7,7 +8,7 @@ const wordsByLength = {};
 
 var inHeader = true;
 var headerText = '';
-const wordListFile = readline.createInterface(fs.createReadStream('../data/wordList.txt'));
+const wordListFile = readline.createInterface(fs.createReadStream(path.join(__dirname, '../data/wordList.txt')));
 
 console.log("Processing words, this may take a little while");
 
@@ -48,7 +49,7 @@ wordListFile.on('close', function() {
     // JSON doesn't support comments, so use this to keep the word list copyright notice at the top of the file
     wordsByLength[0] = headerText
 
-    let output = fs.createWriteStream('../../public/assets/js/processedWordList.json');
+    let output = fs.createWriteStream(path.join(__dirname, '../../docs/assets/js/processedWordList.json'));
     output.write(JSON.stringify(wordsByLength));
     output.end();
 
