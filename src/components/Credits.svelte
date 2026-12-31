@@ -9,7 +9,9 @@
 
         <div class="content-section">
             <h3>This Website</h3>
-            <p>This website was created by Dan Corder. <a href="https://github.com/DanCorder/CrosswordCreator/" target="_blank">The source</a> is available under the <a href="https://github.com/DanCorder/CrosswordCreator/blob/main/LICENSE.txt" target="_blank">GPL3 licence</a> on Github so you can run your own version or make customisations.</p>
+            <p>This website was initially created by Dan Corder. The source code, and other contributors can be found on <a href="https://github.com/DanCorder/CrosswordCreator/" target="_blank" rel="noreferrer">GitHub</a>.
+              The source is available under the <a href="https://github.com/DanCorder/CrosswordCreator/blob/main/LICENSE.txt" target="_blank" rel="noreferrer">GPL3 licence</a> so you can run your own version or make customisations.
+            </p>
         </div>
 
         <div class="content-section">
