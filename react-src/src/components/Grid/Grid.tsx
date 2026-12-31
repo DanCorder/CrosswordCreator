@@ -10,8 +10,13 @@ export default function Grid() {
   const size = grid.length;
 
   const [hideLetters, setHideLetters] = useState(false);
-  const [currentRow, setCurrentRow] = useState<number | null>(null);
-  const [currentCol, setCurrentCol] = useState<number | null>(null);
+
+  // The grid is a single tab stop: only the last focused cell can be reached with Tab,
+  // and the arrow keys move between cells
+  const [activeCell, setActiveCell] = useState({ row: 0, col: 0 });
+  // The grid may have shrunk since the cell was focused
+  const tabStopRow = Math.min(activeCell.row, size - 1);
+  const tabStopCol = Math.min(activeCell.col, size - 1);
 
   // 2D array of refs to TD elements for programmatic focus
   const cellRefs = useRef<(HTMLTableCellElement | null)[][]>([]);
@@ -24,20 +29,12 @@ export default function Grid() {
   function focusCell(row: number, col: number) {
     const bounded_row = Math.max(0, Math.min(size - 1, row));
     const bounded_col = Math.max(0, Math.min(size - 1, col));
-    setCurrentRow(bounded_row);
-    setCurrentCol(bounded_col);
     cellRefs.current[bounded_row]?.[bounded_col]?.focus();
-  }
-
-  function handleFocus(row: number, col: number) {
-    setCurrentRow(row);
-    setCurrentCol(col);
   }
 
   const handleKeyDown = useCallback(
     (row: number, col: number, event: React.KeyboardEvent<HTMLTableCellElement>) => {
       if (event.metaKey || event.ctrlKey) return;
-      event.preventDefault();
 
       switch (event.key) {
         case ' ':
@@ -48,29 +45,31 @@ export default function Grid() {
           dispatch({ type: 'SET_CELL_LETTER', row, col, letter: '' });
           break;
         case 'ArrowUp':
-          focusCell((currentRow ?? row) - 1, currentCol ?? col);
+          focusCell(row - 1, col);
           break;
         case 'ArrowDown':
-          focusCell((currentRow ?? row) + 1, currentCol ?? col);
+          focusCell(row + 1, col);
           break;
         case 'ArrowLeft':
-          focusCell(currentRow ?? row, (currentCol ?? col) - 1);
+          focusCell(row, col - 1);
           break;
         case 'ArrowRight':
-          focusCell(currentRow ?? row, (currentCol ?? col) + 1);
+          focusCell(row, col + 1);
           break;
         default:
-          if (/^[a-z]$/i.test(event.key)) {
-            dispatch({
-              type: 'SET_CELL_LETTER',
-              row,
-              col,
-              letter: event.key.toUpperCase(),
-            });
-          }
+          // Leave other keys (e.g. Tab, F5) to the browser
+          if (!/^[a-z]$/i.test(event.key)) return;
+          dispatch({
+            type: 'SET_CELL_LETTER',
+            row,
+            col,
+            letter: event.key.toUpperCase(),
+          });
       }
+
+      event.preventDefault();
     },
-    [currentRow, currentCol, dispatch, size]
+    [dispatch, size]
   );
 
   function handleSizeChange(event: React.ChangeEvent<HTMLSelectElement>) {
@@ -108,9 +107,9 @@ export default function Grid() {
               {row.map((cell, colIndex) => (
                 <td
                   key={colIndex}
-                  tabIndex={0}
+                  tabIndex={rowIndex === tabStopRow && colIndex === tabStopCol ? 0 : -1}
                   className={`cell ${cell.isWhite ? 'cell-white' : 'cell-black'}`}
-                  onFocus={() => handleFocus(rowIndex, colIndex)}
+                  onFocus={() => setActiveCell({ row: rowIndex, col: colIndex })}
                   onKeyDown={e => handleKeyDown(rowIndex, colIndex, e)}
                   ref={el => {
                     if (!cellRefs.current[rowIndex]) {

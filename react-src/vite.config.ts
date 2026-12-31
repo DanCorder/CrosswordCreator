@@ -7,7 +7,8 @@ export default defineConfig(({ command }) => ({
   // In dev mode, serve static files (reset.css, word list json) from the docs folder
   publicDir: command === 'serve' ? '../docs' : false,
   server: {
-    open: '/index-react.html',
+    // Not /index-react.html: publicDir takes priority, so that would serve the old build in docs
+    open: '/',
   },
   build: {
     outDir: '../docs',
