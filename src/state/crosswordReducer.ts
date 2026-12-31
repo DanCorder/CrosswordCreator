@@ -9,7 +9,7 @@ import {
   setLetters,
   matchesAnswer,
 } from '../logic/gridAnswers';
-import { syncCluesToGrid, strippedAnswer } from '../logic/clueSync';
+import { syncCluesToGrid, strippedAnswer, nextClueId } from '../logic/clueSync';
 import { createGrid } from '../logic/gridAnswers';
 
 export function createInitialState(): CrosswordState {
@@ -83,8 +83,8 @@ export function crosswordReducer(state: CrosswordState, action: Action): Crosswo
     }
 
     case 'UPDATE_UNASSIGNED_CLUE': {
-      const newUnassigned = state.unassignedClues.map((uc, i) =>
-        i === action.index ? { ...uc, clue: action.clue, answer: action.answer } : uc
+      const newUnassigned = state.unassignedClues.map(uc =>
+        uc.id === action.id ? { ...uc, clue: action.clue, answer: action.answer } : uc
       );
       const gridAnswers = findAnswers(state.grid);
       const clueState = syncCluesToGrid(
@@ -97,8 +97,9 @@ export function crosswordReducer(state: CrosswordState, action: Action): Crosswo
     }
 
     case 'ASSIGN_CLUE': {
-      const { unassignedIndex, position } = action;
-      const unassignedClue = state.unassignedClues[unassignedIndex];
+      const { id, position } = action;
+      const unassignedClue = state.unassignedClues.find(uc => uc.id === id);
+      if (!unassignedClue) return state;
       const { number, direction } = position;
 
       const gridAnswers = findAnswers(state.grid);
@@ -111,9 +112,7 @@ export function crosswordReducer(state: CrosswordState, action: Action): Crosswo
       const clueList = isAcross ? state.acrossClues : state.downClues;
 
       // Remove the unassigned clue from the unassigned list
-      let newUnassigned: UnassignedClue[] = state.unassignedClues.filter(
-        (_, i) => i !== unassignedIndex
-      );
+      let newUnassigned: UnassignedClue[] = state.unassignedClues.filter(uc => uc.id !== id);
 
       // The new assigned entry
       const newEntry: ClueEntry = {
@@ -131,7 +130,12 @@ export function crosswordReducer(state: CrosswordState, action: Action): Crosswo
         if (displaced.clue.trim() !== '' || displaced.answer.trim() !== '') {
           newUnassigned = [
             ...newUnassigned,
-            { clue: displaced.clue, answer: displaced.answer, possiblePositions: [] },
+            {
+              id: nextClueId(state.unassignedClues),
+              clue: displaced.clue,
+              answer: displaced.answer,
+              possiblePositions: [],
+            },
           ];
         }
         newClueList = clueList.map((c, i) => (i === existingIdx ? newEntry : c));
@@ -152,7 +156,7 @@ export function crosswordReducer(state: CrosswordState, action: Action): Crosswo
     case 'DELETE_CLUE': {
       return {
         ...state,
-        unassignedClues: state.unassignedClues.filter((_, i) => i !== action.index),
+        unassignedClues: state.unassignedClues.filter(uc => uc.id !== action.id),
       };
     }
 

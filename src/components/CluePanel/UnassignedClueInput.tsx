@@ -4,10 +4,9 @@ import { useCrossword } from '../../state/CrosswordContext';
 
 interface Props {
   entry: UnassignedClue;
-  index: number;
 }
 
-export default function UnassignedClueInput({ entry, index }: Props) {
+export default function UnassignedClueInput({ entry }: Props) {
   const { dispatch } = useCrossword();
   const [localClue, setLocalClue] = useState(entry.clue);
   const [localAnswer, setLocalAnswer] = useState(entry.answer);
@@ -20,7 +19,7 @@ export default function UnassignedClueInput({ entry, index }: Props) {
   function handleBlur() {
     dispatch({
       type: 'UPDATE_UNASSIGNED_CLUE',
-      index,
+      id: entry.id,
       clue: localClue,
       answer: localAnswer,
     });
@@ -32,7 +31,7 @@ export default function UnassignedClueInput({ entry, index }: Props) {
     const [numStr, dir] = value.split('-');
     dispatch({
       type: 'ASSIGN_CLUE',
-      unassignedIndex: index,
+      id: entry.id,
       position: { number: parseInt(numStr), direction: dir as Direction },
     });
     // Reset select back to placeholder (the component will unmount after dispatch anyway)
@@ -72,7 +71,7 @@ export default function UnassignedClueInput({ entry, index }: Props) {
             ))}
           </select>
         </span>
-        <button onClick={() => dispatch({ type: 'DELETE_CLUE', index })}>Delete</button>
+        <button onClick={() => dispatch({ type: 'DELETE_CLUE', id: entry.id })}>Delete</button>
       </div>
     </div>
   );

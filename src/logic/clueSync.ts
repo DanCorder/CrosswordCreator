@@ -5,6 +5,11 @@ export function strippedAnswer(answer: string): string {
   return answer.replace(/[- ]/g, '');
 }
 
+/** An id that isn't used by any of the given clues */
+export function nextClueId(clues: UnassignedClue[]): number {
+  return Math.max(0, ...clues.map(c => c.id)) + 1;
+}
+
 function matchesClue(gridAnswer: AnswerPosition, clue: ClueEntry): boolean {
   if (
     gridAnswer.column !== clue.answerPosition.column ||
@@ -31,6 +36,7 @@ export function syncCluesToGrid(
   const newAcross: ClueEntry[] = [];
   const newDown: ClueEntry[] = [];
   const displaced: UnassignedClue[] = [];
+  let nextId = nextClueId(unassignedClues);
 
   // Match across clues to grid answers
   for (const ga of gridAcross) {
@@ -57,12 +63,12 @@ export function syncCluesToGrid(
   // Unmatched assigned clues get moved to unassigned
   for (const clue of remainingAcross) {
     if (clue.clue.trim() !== '' || clue.answer.trim() !== '') {
-      displaced.push({ clue: clue.clue, answer: clue.answer, possiblePositions: [] });
+      displaced.push({ id: nextId++, clue: clue.clue, answer: clue.answer, possiblePositions: [] });
     }
   }
   for (const clue of remainingDown) {
     if (clue.clue.trim() !== '' || clue.answer.trim() !== '') {
-      displaced.push({ clue: clue.clue, answer: clue.answer, possiblePositions: [] });
+      displaced.push({ id: nextId++, clue: clue.clue, answer: clue.answer, possiblePositions: [] });
     }
   }
 

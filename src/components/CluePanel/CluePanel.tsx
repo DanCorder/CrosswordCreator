@@ -32,8 +32,8 @@ export default function CluePanel() {
         {unassignedClues.length > 0 && (
           <div className="content-section">
             <h3>Unassigned</h3>
-            {unassignedClues.map((entry, index) => (
-              <UnassignedClueInput key={index} entry={entry} index={index} />
+            {unassignedClues.map(entry => (
+              <UnassignedClueInput key={entry.id} entry={entry} />
             ))}
           </div>
         )}
