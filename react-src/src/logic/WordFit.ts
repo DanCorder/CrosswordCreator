@@ -45,7 +45,8 @@ export function findMatchingWords(
       }
     });
   }
-  return matches.sort(wordOrder.compare);
+  // A word can match at several positions (e.g. "an" in "banana"), so remove repeats
+  return [...new Set(matches)].sort(wordOrder.compare);
 }
 
 function getExactPatterns(
